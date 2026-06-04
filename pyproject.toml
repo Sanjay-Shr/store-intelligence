@@ -1,0 +1,236 @@
+# =============================================================================
+# Store Intelligence Hackathon - pyproject.toml
+# =============================================================================
+# AI PROMPT USED:
+# Generate an enterprise-grade pyproject.toml for a FastAPI + SQLite + OpenCV
+# retail store intelligence hackathon solution. It must configure pytest, coverage,
+# ruff, mypy, package metadata, Python version, test discovery, warning handling,
+# and deterministic local/Docker quality checks.
+# =============================================================================
+
+[build-system]
+requires = ["setuptools>=75.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "store-intelligence"
+version = "1.0.0"
+description = "Retail Store Intelligence API and CCTV event detection pipeline for hackathon submission."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = { text = "MIT" }
+authors = [
+  { name = "Store Intelligence Hackathon Team" }
+]
+keywords = [
+  "fastapi",
+  "retail-analytics",
+  "computer-vision",
+  "opencv",
+  "sqlite",
+  "hackathon",
+  "store-intelligence",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Framework :: FastAPI",
+]
+
+dependencies = [
+  "fastapi==0.115.6",
+  "uvicorn[standard]==0.34.0",
+  "python-multipart==0.0.20",
+  "orjson==3.10.12",
+  "pydantic==2.10.4",
+  "pydantic-settings==2.7.1",
+  "python-dotenv==1.0.1",
+  "SQLAlchemy==2.0.36",
+  "alembic==1.14.0",
+  "opencv-python==4.10.0.84",
+  "numpy==2.2.1",
+  "pillow==11.1.0",
+  "requests==2.32.3",
+  "httpx==0.28.1",
+  "rich==13.9.4",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==8.3.4",
+  "pytest-cov==6.0.0",
+  "pytest-asyncio==0.25.2",
+  "ruff==0.8.6",
+  "mypy==1.14.1",
+]
+
+[project.urls]
+Homepage = "https://example.local/store-intelligence"
+Repository = "https://example.local/store-intelligence"
+Documentation = "https://example.local/store-intelligence/docs"
+
+[project.scripts]
+store-intelligence-api = "app.main:app"
+store-intelligence-detect = "pipeline.detect:main"
+store-intelligence-smoke = "scripts.smoke_test:main"
+store-intelligence-dashboard = "dashboard.terminal_dashboard:main"
+
+[tool.setuptools]
+packages = ["app", "pipeline", "dashboard", "scripts"]
+
+# -----------------------------------------------------------------------------
+# Pytest
+# -----------------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+  "-ra",
+  "--strict-markers",
+  "--strict-config",
+  "--disable-warnings",
+]
+markers = [
+  "integration: tests requiring a running API or Docker services",
+  "slow: tests that process video or larger payloads",
+  "unit: fast isolated unit tests",
+  "api: FastAPI endpoint tests",
+  "pipeline: detection pipeline tests",
+]
+filterwarnings = [
+  "ignore::DeprecationWarning",
+  "ignore::PendingDeprecationWarning",
+]
+asyncio_mode = "auto"
+
+# -----------------------------------------------------------------------------
+# Coverage
+# -----------------------------------------------------------------------------
+[tool.coverage.run]
+branch = true
+source = ["app", "pipeline", "dashboard", "scripts"]
+omit = [
+  "tests/*",
+  "*/__init__.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+precision = 2
+fail_under = 70
+exclude_lines = [
+  "pragma: no cover",
+  "if __name__ == .__main__.",
+  "raise SystemExit",
+  "if TYPE_CHECKING:",
+]
+
+[tool.coverage.html]
+directory = "data/output/coverage_html"
+
+[tool.coverage.xml]
+output = "data/output/coverage.xml"
+
+# -----------------------------------------------------------------------------
+# Ruff linting / formatting
+# -----------------------------------------------------------------------------
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+indent-width = 4
+src = ["app", "pipeline", "dashboard", "scripts", "tests"]
+exclude = [
+  ".git",
+  ".mypy_cache",
+  ".pytest_cache",
+  ".ruff_cache",
+  ".venv",
+  "venv",
+  "data",
+  "logs",
+  "build",
+  "dist",
+]
+
+[tool.ruff.lint]
+select = [
+  "E",
+  "F",
+  "I",
+  "B",
+  "UP",
+  "SIM",
+  "C4",
+  "PIE",
+  "RUF",
+]
+ignore = [
+  "E501",   # line length handled by formatter/reader practicality
+  "B008",   # FastAPI Depends in function defaults is intentional
+  "RUF012", # Pydantic/SQLAlchemy class variables can trigger false positives
+]
+fixable = ["ALL"]
+unfixable = []
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "pipeline", "dashboard", "scripts"]
+combine-as-imports = true
+force-sort-within-sections = false
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "lf"
+
+# -----------------------------------------------------------------------------
+# Mypy
+# -----------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.11"
+plugins = []
+warn_return_any = false
+warn_unused_configs = true
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+check_untyped_defs = false
+no_implicit_optional = true
+strict_optional = true
+ignore_missing_imports = true
+show_error_codes = true
+pretty = true
+exclude = [
+  "data/",
+  "logs/",
+  "build/",
+  "dist/",
+]
+
+[[tool.mypy.overrides]]
+module = [
+  "cv2.*",
+  "numpy.*",
+  "PIL.*",
+  "rich.*",
+  "requests.*",
+]
+ignore_missing_imports = true
+
+# -----------------------------------------------------------------------------
+# Tool-specific local commands documentation
+# -----------------------------------------------------------------------------
+[tool.store_intelligence.commands]
+run_api = "uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+run_pipeline = "bash pipeline/run.sh --frame-skip 5"
+run_smoke = "python -m scripts.smoke_test --api-base-url http://localhost:8000 --store-id STORE_BLR_002"
+run_tests = "pytest -q"
+run_lint = "ruff check ."
+run_format = "ruff format ."
+run_typecheck = "mypy app pipeline dashboard scripts"
